@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verb Tense Quiz – Active &amp; Passive</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fa; --card:#ffffff; --text:#1d2433; --muted:#667085; --line:#e3e6ee;
+  --accent:#2f5bea; --accent-soft:#e8edff; --ok:#12805c; --ok-soft:#dff5ec; --bad:#c0392b; --bad-soft:#fde8e6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151c; --card:#1b1f29; --text:#eceff6; --muted:#9aa3b5; --line:#2c3240;
+    --accent:#7b9bff; --accent-soft:#232c4d; --ok:#4cd6a3; --ok-soft:#173a2f; --bad:#ff8d80; --bad-soft:#3c1f1c; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter','Noto Sans Khmer',system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:11px 18px;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{background:var(--accent-soft);color:var(--accent);padding:3px 11px;border-radius:99px;font-size:.82rem;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.qhead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem}
+.qtext{font-size:1.15rem;font-weight:600;margin:10px 0 16px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-bottom:10px;padding:13px 14px;font-weight:400}
+.opt b{min-width:22px;color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.score{font-size:3rem;font-weight:700;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px}
+.box small{color:var(--muted)}
+.note{padding:10px 12px;border-radius:10px;margin:12px 0;font-size:.92rem}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.bad{background:var(--bad-soft);color:var(--bad)}
+.rev{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.rev.right{border-left:5px solid var(--ok)} .rev.wrong{border-left:5px solid var(--bad)}
+.rev p{margin:4px 0}.exp{color:var(--muted);font-size:.92rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- START -->
+<div id="start" class="card">
+  <h1>Verb Tense Quiz</h1>
+  <p class="sub">Active &amp; Passive · សំណួរកាលនៃកិរិយាស័ព្ទ (ប្រឡងបាក់ឌុប)</p>
+  <div class="meta"><span class="chip">20 questions</span><span class="chip">13 Active tenses</span><span class="chip">7 Passive</span></div>
+  <label for="name">ឈ្មោះ / Name *</label>
+  <input type="text" id="name" maxlength="100" placeholder="e.g. Sok Dara" autocomplete="name">
+  <label for="cls">ថ្នាក់ / Class (optional)</label>
+  <input type="text" id="cls" maxlength="50" placeholder="e.g. 12A">
+  <div class="row" style="justify-content:flex-start"><button class="primary" id="startBtn">ចាប់ផ្តើម / Start</button></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="card hide">
+  <div class="qhead"><span id="qnum"></span><span id="qtype" class="chip"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="qtext" id="qtext"></div>
+  <div id="opts"></div>
+  <div class="row">
+    <button id="prev">← មុន / Back</button>
+    <button class="primary" id="next">បន្ទាប់ / Next →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="card hide">
+  <h1>លទ្ធផល / Result</h1>
+  <p class="sub" id="who"></p>
+  <div class="score" id="scoreBig"></div>
+  <div class="grid">
+    <div class="box"><small>Active tenses</small><div id="actScore"></div></div>
+    <div class="box"><small>Passive voice</small><div id="pasScore"></div></div>
+    <div class="box"><small>Time</small><div id="timeSpent"></div></div>
+    <div class="box"><small>Percentage</small><div id="pct"></div></div>
+  </div>
+  <div id="saveStatus" class="note"></div>
+  <button id="retrySave" class="hide">Retry saving</button>
+  <h2 style="margin-top:22px">Review / ពិនិត្យឡើងវិញ</h2>
+  <div id="review"></div>
+  <div class="row" style="justify-content:flex-start"><button class="primary" id="again">ធ្វើម្ដងទៀត / Try again</button></div>
+</div>
+
+</div>
+
+<script>
+/* ============ SUPABASE CONFIG — paste your own values ============ */
+const SUPABASE_URL = "https://eeismheyzfjfrrqqtcdx.supabase.co";      // e.g. https://abcdxyz.supabase.co
+const SUPABASE_KEY = "sb_publishable_RHvTvoznplQiRZYIkC_reg_GSFU00bw";  // sb_publishable_... or legacy anon key
+/* ================================================================= */
+
+const QUESTIONS = [
+ // ---------- PASSIVE (7) ----------
+ {t:"Passive", q:"This conflict must _____ immediately, because it causes much consequence.", o:["be solved","is solved","are solved","was solved"], a:"be solved", e:"Modal + be + past participle: must be solved (passive with a modal)."},
+ {t:"Passive", q:"If it does not stop raining, the road _____.", o:["have been flooded","would be have flooded","would be flooded","will be flooded"], a:"will be flooded", e:"First conditional: if + present simple, then will + be + past participle (future passive)."},
+ {t:"Passive", q:"The man _____ of killing said that he was at the cinema at that time.", o:["who are accused","who is accused","who was accused","who were accused"], a:"who was accused", e:"Singular subject (the man) in the past → who was accused (past simple passive)."},
+ {t:"Passive", q:"No one of our representatives _____ to participate in the final draft.", o:["chosen","were choosing","have been chosen","has been chosen"], a:"has been chosen", e:"“No one” is singular → has been chosen (present perfect passive)."},
+ {t:"Passive", q:"Patient _____ examined by the doctor.", o:["were","is being","has","have been"], a:"is being", e:"Action in progress now → is being + past participle (present continuous passive)."},
+ {t:"Passive", q:"The new bridge _____ before the end of next year.", o:["will complete","will be completed","is completed","completed"], a:"will be completed", e:"A bridge cannot complete itself; future time → will be completed (future passive)."},
+ {t:"Passive", q:"The benefits programme _____ in the next few months.", o:["had changed","were changed","will be changed","changed"], a:"will be changed", e:"“In the next few months” = future, and the programme receives the action → will be changed."},
+ // ---------- ACTIVE (13) ----------
+ {t:"Active", q:"She had seen people who _____ in poverty all their lives.", o:["were living","had been living","are living","have been living"], a:"had been living", e:"Past perfect continuous: the situation continued up to an earlier past moment (all their lives)."},
+ {t:"Active", q:"Mr. Samnang was getting ready to leave the hotel when he _____ a phone call.", o:["receives","had received","is receiving","received"], a:"received", e:"Past continuous (was getting ready) is interrupted by a past simple action (received)."},
+ {t:"Active", q:"The director _____ for his vacation and will not return until next week.", o:["leaving","had left","has left","will have left"], a:"has left", e:"Present perfect: a past action with a result that still matters now."},
+ {t:"Active", q:"If Mr. Savuth does not arrive soon, we _____ without him.", o:["left","is leaving","had left","will leave"], a:"will leave", e:"First conditional: if + present simple, then will + base verb."},
+ {t:"Active", q:"I feel tired because I _____ for hours.", o:["was working","am working","have been working","has worked"], a:"have been working", e:"Present perfect continuous: an activity that began in the past and has just stopped or continues (for hours)."},
+ {t:"Active", q:"When I arrived at the airport, the plane _____.", o:["had taken off","has taken of","will take off","will be taking off"], a:"had taken off", e:"Past perfect: the plane left before another past action (I arrived)."},
+ {t:"Active", q:"It _____ all day. I wonder when it will stop.", o:["has been snowing","was snowing","snowed","has snowed"], a:"has been snowing", e:"Present perfect continuous: it is still snowing now (all day)."},
+ {t:"Active", q:"A rabbit ran across the path in front of me as I _____ through the woods.", o:["had been walking","am walking","had walked","was walking"], a:"was walking", e:"Past continuous for the longer background action, interrupted by ran (past simple)."},
+ {t:"Active", q:"Ratha _____ in Phnom Penh for one year when his parents came to visit.", o:["lived","had lived","has lived","was living"], a:"had lived", e:"Past perfect: one year of living before another past event (his parents came)."},
+ {t:"Active", q:"We corrected our papers after we _____ the quiz.", o:["took","has taken","was taking","had taken"], a:"had taken", e:"After + past perfect: taking the quiz happened first, correcting came later."},
+ {t:"Active", q:"Mrs. Sopha _____ in the same place for 45 years, and she is not planning to retire yet.", o:["has worked","worked","was working","works"], a:"has worked", e:"Present perfect with for + period: started in the past and continues now."},
+ {t:"Active", q:"Since she left her country a year ago, she _____ her friends several times.", o:["calls","will have called","is calling","has called"], a:"has called", e:"Since + past point in time → present perfect (has called)."},
+ {t:"Active", q:"She said that she _____ the workshop on education.", o:["has attended","will attend","had attended","is attending"], a:"had attended", e:"Reported speech after said (past) → backshift to past perfect (had attended)."}
+];
+
+const $ = id => document.getElementById(id);
+const TOTAL = QUESTIONS.length;
+let order, cur, answers, startedAt, student, lastPayload;
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function show(id){ ["start","quiz","result"].forEach(x=>$(x).classList.toggle("hide",x!==id)); window.scrollTo(0,0); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+$("startBtn").onclick = () => {
+  const name = $("name").value.trim();
+  if(!name){ $("name").focus(); $("name").style.outline="2px solid var(--bad)"; return; }
+  student = {name, cls: $("cls").value.trim()};
+  order = shuffle(QUESTIONS.map((_,i)=>i)).map(i=>({i, opts: shuffle(QUESTIONS[i].o)}));
+  answers = new Array(TOTAL).fill(null);
+  cur = 0; startedAt = Date.now();
+  show("quiz"); render();
+};
+
+function render(){
+  const item = order[cur], Q = QUESTIONS[item.i];
+  $("qnum").textContent = `Question ${cur+1} / ${TOTAL}`;
+  $("qtype").textContent = Q.t;
+  $("prog").style.width = ((cur+1)/TOTAL*100)+"%";
+  $("qtext").textContent = Q.q;
+  $("opts").innerHTML = "";
+  item.opts.forEach((o,k)=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (answers[cur]===o ? " sel" : "");
+    b.innerHTML = `<b>${"ABCD"[k]}.</b><span>${esc(o)}</span>`;
+    b.onclick = () => { answers[cur]=o; render(); };
+    $("opts").appendChild(b);
+  });
+  $("prev").disabled = cur===0;
+  $("next").textContent = cur===TOTAL-1 ? "បញ្ជូន / Submit ✓" : "បន្ទាប់ / Next →";
+  $("next").disabled = answers[cur]===null;
+}
+$("prev").onclick = () => { if(cur>0){cur--;render();} };
+$("next").onclick = () => { if(cur<TOTAL-1){cur++;render();} else finish(); };
+
+async function finish(){
+  const secs = Math.round((Date.now()-startedAt)/1000);
+  let score=0, act=0, pas=0, detail=[];
+  order.forEach((item,n)=>{
+    const Q=QUESTIONS[item.i], ok = answers[n]===Q.a;
+    if(ok){ score++; Q.t==="Active" ? act++ : pas++; }
+    detail.push({q:Q.q, type:Q.t, chosen:answers[n], correct:Q.a, ok, e:Q.e});
+  });
+  const nAct = QUESTIONS.filter(q=>q.t==="Active").length, nPas = TOTAL-nAct;
+  $("who").textContent = student.name + (student.cls ? " · "+student.cls : "");
+  $("scoreBig").textContent = `${score} / ${TOTAL}`;
+  $("pct").textContent = Math.round(score/TOTAL*100)+"%";
+  $("actScore").textContent = `${act} / ${nAct}`;
+  $("pasScore").textContent = `${pas} / ${nPas}`;
+  $("timeSpent").textContent = `${Math.floor(secs/60)}m ${secs%60}s`;
+  $("review").innerHTML = detail.map((d,n)=>`
+    <div class="rev ${d.ok?'right':'wrong'}">
+      <p><b>${n+1}. [${d.type}]</b> ${esc(d.q)}</p>
+      <p>Your answer: <b>${esc(d.chosen)}</b> ${d.ok?'✓':'✗ — correct: <b>'+esc(d.correct)+'</b>'}</p>
+      <p class="exp">${esc(d.e)}</p>
+    </div>`).join("");
+  show("result");
+  lastPayload = {
+    student_name: student.name, student_class: student.cls || null,
+    score, total: TOTAL, active_score: act, passive_score: pas,
+    time_spent_seconds: secs,
+    answers: detail.map(d=>({q:d.q,type:d.type,chosen:d.chosen,correct:d.correct,ok:d.ok}))
+  };
+  await saveScore();
+}
+
+async function saveScore(){
+  const st = $("saveStatus"); $("retrySave").classList.add("hide");
+  if(SUPABASE_URL.startsWith("PASTE_") || SUPABASE_KEY.startsWith("PASTE_")){
+    st.className="note bad"; st.textContent="Score not saved: Supabase URL / key are not set in the file yet."; return;
+  }
+  st.className="note"; st.textContent="Saving your score…";
+  try{
+    const r = await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/quiz_results",{
+      method:"POST",
+      headers:{ "apikey":SUPABASE_KEY, "Authorization":"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", "Prefer":"return=minimal" },
+      body: JSON.stringify(lastPayload)
+    });
+    if(!r.ok) throw new Error(r.status+" "+(await r.text()));
+    st.className="note ok"; st.textContent="✓ Score saved. ពិន្ទុត្រូវបានរក្សាទុកហើយ។";
+  }catch(err){
+    console.error(err);
+    st.className="note bad"; st.textContent="Could not save the score. Check your internet connection and try again.";
+    $("retrySave").classList.remove("hide");
+  }
+}
+$("retrySave").onclick = saveScore;
+$("again").onclick = () => { $("name").value=student.name; $("cls").value=student.cls; show("start"); };
+</script>
+</body>
+</html>
